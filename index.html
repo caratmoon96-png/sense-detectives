@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sense Detectives: must, might, can't be</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;700;800;900&display=swap">
+<style>
+/* Layout: sense-detectives mission map — night navy, pink accent; five-senses strip, certainty meter (must → can't) and a team mystery board/cyan/pink accents, chunky Bungee type; one question at a time with XP, streaks and stars */
+:root{
+  --bg:#0f1330; --bg2:#161b44; --panel:#1d2354; --panel2:#262d66; --ink:#f3f4ff; --muted:#aab0e0; --line:#343c7d;
+  --lime:#ff7eb6; --pink:#ff4fa3; --cyan:#3be3ff; --sun:#ffcf3a; --violet:#9b7bff;
+  --ok:#4be08a; --no:#ff6b6b;
+  --display:"Bungee", "Arial Black", system-ui, sans-serif; --body:"Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(1200px 600px at 80% -10%,#2a2170 0%,transparent 60%),radial-gradient(900px 500px at -10% 20%,#14306a 0%,transparent 55%),var(--bg);background-attachment:fixed;color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;min-height:100vh}
+.inner{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font-family:var(--body);color:inherit}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+
+/* HUD */
+.hud{position:sticky;top:0;z-index:20;background:rgba(15,19,48,.92);backdrop-filter:blur(8px);border-bottom:2px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.hud .inner{display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
+.lvl{font-family:var(--display);font-size:.95rem;color:var(--sun);white-space:nowrap}
+.xp{flex:1 1 160px;min-width:120px;height:14px;background:var(--bg2);border:2px solid var(--line);border-radius:999px;overflow:hidden}
+.xp i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--lime),var(--cyan));transition:width .4s}
+.xpn{font-weight:900;font-size:.9rem;color:var(--lime);white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:4px;font-weight:900;background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:3px 10px;font-size:.9rem}
+.icon-btn{background:var(--panel);border:2px solid var(--line);border-radius:10px;width:38px;height:34px;cursor:pointer;font-size:1rem}
+
+header.hero .inner{padding-block:28px 10px}
+.kick{font:900 .78rem var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--cyan)}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(2rem,7vw,3.6rem);line-height:1;margin:6px 0 8px;text-shadow:0 0 18px rgba(184,243,74,.35)}
+h1 span{color:var(--lime)}
+.lead{color:var(--muted);max-width:62ch;margin:0}
+h2{font-family:var(--display);font-weight:400;font-size:clamp(1.4rem,4.5vw,2rem);line-height:1.1;margin:2px 0 0}
+h3{font-family:var(--display);font-weight:400;font-size:1.1rem;margin:0 0 8px;color:var(--cyan)}
+
+/* MAP */
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px;padding-block:18px 50px}
+.mcard{position:relative;text-align:left;background:linear-gradient(160deg,var(--panel2),var(--panel));border:2px solid var(--line);border-radius:20px;padding:16px 16px 14px;cursor:pointer;display:grid;gap:6px;transition:transform .15s,border-color .15s,box-shadow .15s}
+.mcard:hover{transform:translateY(-3px);border-color:var(--c,var(--lime));box-shadow:0 10px 30px -12px var(--c,var(--lime))}
+.mcard .ic{font-size:2rem;line-height:1}
+.mcard .n{position:absolute;top:12px;right:14px;font-family:var(--display);color:var(--c,var(--lime));font-size:1.4rem;opacity:.85}
+.mcard b{font-family:var(--display);font-weight:400;font-size:1.15rem;line-height:1.15}
+.mcard .sub{color:var(--muted);font-weight:700;font-size:.92rem}
+.mcard .ref{font:900 .72rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--c,var(--lime))}
+.stars{letter-spacing:2px;font-size:1.1rem}
+.stars .off{opacity:.25;filter:grayscale(1)}
+.mcard.done{border-color:var(--c,var(--lime))}
+.mcard.boss{--c:var(--pink);background:linear-gradient(160deg,#3a1d54,#22184a)}
+.mcard.bonus{--c:var(--sun)}
+
+/* MISSION VIEW */
+.mtop{display:flex;gap:14px;align-items:center;padding-top:20px;flex-wrap:wrap}
+.btn{font:900 1rem var(--body);padding:11px 20px;border-radius:14px;border:2px solid var(--line);background:var(--panel);cursor:pointer}
+.btn.go{background:var(--lime);border-color:var(--lime);color:#14172f}
+.btn.pink{background:var(--pink);border-color:var(--pink);color:#fff}
+.btn.ghost{background:transparent}
+.mbar{height:10px;border-radius:999px;background:var(--bg2);border:2px solid var(--line);margin:14px 0;overflow:hidden}
+.mbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--sun));transition:width .35s}
+.intro{background:var(--bg2);border:2px dashed var(--line);border-radius:16px;padding:12px 16px;margin-bottom:14px;color:var(--muted);font-weight:700}
+.intro b{color:var(--ink)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin-bottom:14px}
+.rule{background:var(--panel);border:2px solid var(--line);border-left:6px solid var(--c,var(--cyan));border-radius:14px;padding:10px 14px;font-weight:700}
+.rule b{color:var(--c,var(--cyan));font-family:var(--display);font-weight:400}
+.qcard{background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:18px 18px 16px;display:grid;gap:14px;margin-bottom:30px}
+.qmeta{display:flex;justify-content:space-between;font:900 .8rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.prompt{font-size:1.25rem;font-weight:800;line-height:1.55}
+.prompt small{display:block;font-size:.9rem;color:var(--muted);font-weight:700;margin-top:4px}
+.prompt .h{color:var(--muted);font-style:italic;font-weight:700;font-size:1rem}
+.prompt svg{width:76px;height:76px;float:left;margin:0 12px 4px 0;border-radius:14px}
+.gap{display:inline-block;min-width:4.2em;border-bottom:3px dashed var(--sun);text-align:center;color:var(--sun);padding:0 4px}
+.gap.filled{border-bottom-style:solid;color:var(--lime)}
+.red{color:var(--pink);font-weight:900}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.opt{font:800 1.05rem var(--body);text-align:left;padding:13px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg2);cursor:pointer;transition:transform .1s,border-color .15s,background .15s}
+.opt:hover{border-color:var(--cyan);transform:translateY(-1px)}
+.opt.right{background:rgba(75,224,138,.18);border-color:var(--ok);color:var(--ok)}
+.opt.wrong{background:rgba(255,107,107,.15);border-color:var(--no);color:var(--no)}
+.fb{border-radius:14px;padding:10px 14px;font-weight:800}
+.fb.good{background:rgba(75,224,138,.14);color:var(--ok)}
+.fb.bad{background:rgba(255,107,107,.13);color:#ffb0b0}
+.fb span{display:block;color:var(--ink);font-weight:700;margin-top:3px}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.pop{animation:pop .3s ease-out}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+.hearts{letter-spacing:2px;font-size:1rem}
+
+/* chat log */
+.log{display:grid;gap:8px;margin-bottom:14px}
+.bubble{max-width:min(560px,88%);padding:10px 14px;border-radius:18px;font-weight:700;background:var(--panel2);justify-self:start;border-bottom-left-radius:4px}
+.bubble.r{justify-self:end;background:#3a2a6e;border-bottom-left-radius:18px;border-bottom-right-radius:4px}
+.bubble .gap{min-width:0;border:0;padding:0}
+.bubble .h{display:none}
+
+/* never slots */
+.tokens{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.tok{padding:2px 2px}
+.slot{min-width:30px;height:34px;border-radius:10px;border:2px dashed var(--line);background:transparent;cursor:pointer;font:900 .95rem var(--body);color:var(--muted);padding:0 6px}
+.slot:hover{border-color:var(--sun);color:var(--sun)}
+.slot.right{border:2px solid var(--ok);background:rgba(75,224,138,.18);color:var(--ok)}
+.slot.wrong{border:2px solid var(--no);background:rgba(255,107,107,.15);color:var(--no);text-decoration:line-through}
+
+/* speed */
+.speed{display:grid;gap:14px;justify-items:center;text-align:center;background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:20px 16px;margin-bottom:30px}
+.timer{width:100%;height:12px;border-radius:999px;background:var(--bg2);overflow:hidden}
+.timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--pink),var(--sun))}
+.big{font-family:var(--display);font-size:clamp(1.7rem,7vw,2.8rem);line-height:1.1;min-height:1.2em}
+.big.flash-ok{color:var(--ok)}.big.flash-no{color:var(--no)}
+.fsbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(100%,480px)}
+.fsbtns .btn{font-family:var(--display);font-weight:400;font-size:1.5rem;padding:18px 10px}
+.fsbtns .f{background:var(--cyan);border-color:var(--cyan);color:#10142b}
+.fsbtns .s{background:var(--pink);border-color:var(--pink);color:#fff}
+.scoreline{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+
+/* talk */
+.me{background:var(--bg2);border:2px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:8px}
+.me p{margin:0;font-weight:900}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{font:800 .95rem var(--body);padding:7px 13px;border-radius:999px;border:2px solid var(--line);background:var(--panel);cursor:pointer}
+.pill[aria-pressed="true"]{background:var(--cyan);border-color:var(--cyan);color:#10142b}
+.pill.tf[aria-pressed="true"]{background:var(--sun);border-color:var(--sun)}
+.out{background:var(--panel2);border-radius:16px;padding:12px 16px;font-weight:800;display:grid;gap:6px}
+.out p{margin:0}
+.spin{font-family:var(--display);font-size:clamp(1.1rem,4vw,1.6rem);line-height:1.25;text-align:center;padding:18px 12px;border-radius:18px;background:linear-gradient(135deg,#3a2a6e,#1d2f6e);border:2px solid var(--violet);min-height:3.4em;display:grid;place-items:center}
+.ans{color:var(--muted);font-weight:700;text-align:center}
+
+/* result */
+.result{text-align:center;display:grid;gap:12px;justify-items:center;background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:24px 16px;margin-bottom:30px}
+.result .stars{font-size:2.6rem}
+.xpfloat{position:fixed;z-index:50;font-family:var(--display);color:var(--lime);pointer-events:none;animation:up 1s ease-out forwards;text-shadow:0 2px 8px #000}
+@keyframes up{to{transform:translateY(-50px);opacity:0}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:40}
+footer{color:var(--muted);font-size:.85rem;padding-bottom:30px}
+@media (prefers-reduced-motion:reduce){.shake,.pop,.xpfloat{animation:none}.mcard,.opt{transition:none}}
+/* extra: sports */
+.tbl{border-collapse:separate;border-spacing:4px;margin:0 auto 14px;font-weight:900}
+.tbl th,.tbl td{background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:6px 14px;text-align:center}
+.tbl th{color:var(--cyan);font-family:var(--display);font-weight:400}
+.tbl td.y{color:var(--ok)}.tbl td.n{color:var(--no)}
+.emo{font-size:3.4rem;line-height:1;display:block;text-align:center;margin-bottom:4px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr));gap:10px;margin-bottom:16px}
+.sp{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:10px 6px;cursor:pointer;display:grid;justify-items:center;gap:4px;font:800 .95rem var(--body)}
+.sp span{font-size:2.2rem;line-height:1}
+.sp:hover{border-color:var(--lime)}
+.op{display:grid;gap:10px}
+.op select{font:800 1rem var(--body);padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg2);color:var(--ink);max-width:100%}
+.scenebox{border-radius:18px;overflow:hidden;border:3px solid var(--line);background:#fdf3e1}
+.scene{display:block;width:100%;height:auto}
+.scene .hot{fill:transparent;stroke:transparent;stroke-width:5;cursor:pointer}
+.scene .hot:hover,.scene .hot:focus{stroke:#ffcf3a;stroke-dasharray:8 6;outline:none}
+.scene .hot.found{stroke:#ff4fa3;stroke-dasharray:none;fill:rgba(255,79,163,.15)}
+.scene .hot.safe{stroke:#1e8a4c;stroke-dasharray:none;fill:rgba(75,224,138,.15)}
+.rules .learn{grid-column:1/-1}
+.langbtn{font:900 .85rem var(--body);background:var(--panel);border:2px solid var(--line);border-radius:10px;height:34px;padding:0 10px;cursor:pointer;white-space:nowrap}
+.langbtn[aria-pressed="true"]{background:var(--lime);border-color:var(--lime);color:#14172f}
+.esl{display:block;color:#ffd9a0;font-style:italic;font-weight:700;font-size:.92rem;margin-top:4px}
+[data-es]{display:none}body.es-on [data-es]{display:block}
+.es-card{--c:var(--sun);margin-bottom:14px}
+.es-card p{margin:0}
+.learn{background:var(--panel);border:2px solid var(--line);border-top:6px solid var(--c,var(--cyan));border-radius:18px;padding:14px 18px;display:grid;gap:8px;font-weight:700}
+.learn .lt{font-family:var(--display);font-weight:400;font-size:1.25rem;color:var(--c,var(--cyan))}
+.learn p{margin:0;line-height:1.6}
+.learn .es{background:var(--bg2);border-radius:12px;padding:8px 12px;color:var(--muted);font-style:italic}
+.tl{width:100%;max-width:520px;height:auto;display:block;font-family:var(--body)}
+.gt{border-collapse:separate;border-spacing:0 6px;width:100%}
+.gt th{width:44px;background:var(--c,var(--cyan));color:#14172f;font-size:1.1rem;border-radius:10px 0 0 10px;padding:6px}
+.gt td{background:var(--bg2);border-radius:0 10px 10px 0;padding:8px 12px}
+.gt b{color:var(--c,var(--cyan))}
+.quad{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px}
+.quad div{background:var(--bg2);border:3px solid var(--q);border-radius:16px;padding:12px;display:grid;gap:2px;justify-items:center;text-align:center}
+.quad span{font-size:2rem}.quad b{color:var(--q);font-size:1.15rem}.quad small{color:var(--muted);font-weight:700}
+.tline{margin:0;padding-left:26px;display:grid;gap:8px;font-weight:800}
+.tline li{background:rgba(75,224,138,.12);border-left:4px solid var(--ok);border-radius:10px;padding:8px 12px}
+.mk{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.mk select{font:800 1rem var(--body);padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg2);color:var(--ink);flex:1 1 180px;min-width:0}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr));gap:10px}
+.acard{display:grid;gap:2px;justify-items:center;text-align:center;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px 8px;cursor:pointer;color:var(--ink);font:800 .95rem var(--body)}
+.acard:hover{border-color:var(--lime);transform:translateY(-2px)}
+.acard .ae{font-size:2.4rem;line-height:1.1}.acard b{color:var(--lime)}
+.acard .esl{display:none}body.es-on .acard .esl{display:block}
+.bigq{display:grid;justify-items:center;gap:8px;text-align:center;background:var(--bg2);border-radius:18px;padding:18px;margin:10px 0 14px}
+.bigq .ae{font-size:4rem;line-height:1}.bigq b{font-size:clamp(1.3rem,4vw,1.9rem)}
+.sense5{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
+.sense5 div{display:grid;justify-items:center;background:var(--bg2);border-radius:14px;padding:8px;font-weight:900}.sense5 span:first-child{font-size:2rem}
+.acard .sn{font-size:.8rem;color:var(--muted)}
+.meter{display:grid;gap:8px}.meter div{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:4px 12px;align-items:center;background:var(--bg2);border-left:8px solid var(--c);border-radius:12px;padding:8px 12px}
+.meter b{color:var(--c);font-size:1.1rem}.meter i{grid-column:1/-1;color:var(--muted)}.meter u{text-decoration-color:var(--c);text-decoration-thickness:3px;color:var(--ink)}
+@media (max-width:520px){.meter div{grid-template-columns:1fr}}
+.ideas{display:grid;gap:6px;padding:0;list-style:none;font-weight:800}.ideas li{background:var(--bg2);border-radius:10px;padding:8px 12px}
+.pop{animation:pop .4s cubic-bezier(.3,1.6,.5,1)}@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="hud"><div class="inner">
+  <span class="lvl" id="lvl">LV 1 · ROOKIE</span>
+  <div class="xp" aria-hidden="true"><i id="xpbar"></i></div>
+  <span class="xpn" id="xpn">0 XP</span>
+  <span class="chip" title="Streak">🔥 <span id="streak">0</span></span>
+  <span class="chip" title="Stars">⭐ <span id="starsTot">0</span></span>
+  <button class="icon-btn" id="snd" type="button" aria-label="Sound on/off">🔊</button>
+  <button class="langbtn" id="lang" type="button" aria-pressed="false" title="Mostrar también en español">🇲🇽 ES</button>
+</div></div>
+
+<header class="hero"><div class="inner">
+  <div class="kick">Unit 3 · Lessons 1–2 · Vocabulary &amp; Grammar</div>
+  <h1>Sense <span>Detectives</span> 🕵️</h1>
+  <p class="lead">Use your senses 👀👂👃✋👅 and make good guesses: <b>It must be…</b> · <b>It might be…</b> · <b>It can't be…</b> Play the missions and win XP!</p>
+  <p class="lead esl" data-es>🇲🇽 Usa tus sentidos y haz deducciones: debe ser… / puede ser… / no puede ser…</p>
+</div></header>
+
+<main class="inner">
+  <section id="map" class="map" aria-label="Missions"></section>
+  <section id="view" hidden></section>
+  <footer>Based on Unit 3, pages 38–39 (Explore the Senses). Progress is saved in this browser. <button class="btn ghost" id="resetAll" type="button" style="padding:4px 10px;font-size:.8rem">Reset progress</button></footer>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function el(t,c,h){const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
+const RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function speak(t){try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.92;s.speak(u);}catch(e){}}
+const G=" <span class='gap'>___</span> ";
+
+/* ---------- STATE ---------- */
+const KEY="senseDetectives.v1";let S={xp:0,stars:{},best:0,mute:false};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"));}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}hud();}
+let streak=0;
+const LV=["ROOKIE","EXPLORER","CHALLENGER","EXPERT","MASTER","LEGEND"];
+function hud(){const l=Math.floor(S.xp/150);$("lvl").textContent="LV "+(l+1)+" · "+LV[Math.min(l,LV.length-1)];$("xpbar").style.width=((S.xp%150)/150*100)+"%";$("xpn").textContent=S.xp+" XP";$("streak").textContent=streak;$("starsTot").textContent=Object.values(S.stars).reduce((a,b)=>a+b,0);$("snd").textContent=S.mute?"🔇":"🔊";}
+function addXP(n,anchor){S.xp+=n;save();if(anchor&&!RM){const r=anchor.getBoundingClientRect();const f=el("div","xpfloat","+"+n+" XP");f.style.left=(r.left+r.width/2-30)+"px";f.style.top=(r.top-10)+"px";document.body.appendChild(f);setTimeout(()=>f.remove(),1000);}}
+$("snd").onclick=()=>{S.mute=!S.mute;save();};
+$("resetAll").onclick=()=>{if(confirm("Reset all your XP and stars?")){S={xp:0,stars:{},best:0,mute:S.mute};streak=0;save();showMap();}};
+
+/* ---------- SOUND + CONFETTI ---------- */
+let AC=null;
+function beep(ok){if(S.mute)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const notes=ok?[660,880]:[220,170];notes.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ok?"triangle":"sawtooth";o.frequency.value=f;g.gain.setValueAtTime(.0001,AC.currentTime+i*.09);g.gain.exponentialRampToValueAtTime(.12,AC.currentTime+i*.09+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+i*.09+.16);o.connect(g).connect(AC.destination);o.start(AC.currentTime+i*.09);o.stop(AC.currentTime+i*.09+.18);});}catch(e){}}
+function confetti(){if(RM)return;const c=$("fx"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;const cols=["#ff7eb6","#ff4fa3","#3be3ff","#ffcf3a","#9b7bff"];const P=Array.from({length:140},()=>({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*14,vy:Math.random()*-12-3,s:Math.random()*7+4,c:cols[Math.floor(Math.random()*5)],r:Math.random()*6}));let t=0;(function f(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore();});if(++t<120)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height);})();}
+const PRAISE=["Awesome!","Great job!","Nailed it!","Boom! 💥","Correct!","You rock!","Perfect!"];
+
+/* ---------- ENGINE ---------- */
+let keyHandler=null;
+document.addEventListener("keydown",e=>{if(keyHandler)keyHandler(e);});
+function fillGaps(card,a){const g=card.querySelectorAll(".prompt .gap");const p=a.split(" … ");g.forEach((x,k)=>{x.textContent=p[k]!==undefined?p[k]:"";x.classList.add("filled");});}
+function openMission(M){keyHandler=null;$("map").hidden=true;const v=$("view");v.hidden=false;
+  CUR=M;const E=S.es&&MES[M.id]||null;
+  v.innerHTML=`<div class="mtop"><button class="btn ghost" id="back" type="button">← Map${S.es?" · Mapa":""}</button><div><div class="kick">${M.boss?"Final battle":M.bonus?"Bonus mission":"Mission "+M.n} · ${M.ref}</div><h2>${M.icon} ${M.title}</h2>${E?`<div class="esl">🇲🇽 ${E.t}</div>`:""}</div></div><div class="mbar"><i id="mprog"></i></div>${M.intro?`<div class="intro">${M.intro}${E&&E.i?`<span class="esl">🇲🇽 ${E.i}</span>`:""}</div>`:""}${M.rules?`<div class="rules">${M.rules}</div>`:""}${E&&E.r?`<div class="learn es-card"><b class="lt">🇲🇽 Explicación en español</b>${E.r}</div>`:""}<div id="log" class="log"></div><div id="stage"></div>`;
+  $("back").onclick=showMap;window.scrollTo({top:0});return $("stage");}
+function runSteps(M,steps,opt){opt=opt||{};const stage=openMission(M);const log=$("log");let i=0,good=0,lives=opt.lives||0;
+  function next(){$("mprog").style.width=(i/steps.length*100)+"%";if(i>=steps.length)return endMission(M,good/steps.length);
+    const s=steps[i];stage.innerHTML="";const card=el("div","qcard pop");stage.appendChild(card);
+    card.innerHTML=`<div class="qmeta"><span>${i+1} / ${steps.length}</span>${opt.lives?`<span class="hearts" aria-label="${lives} lives">${"❤️".repeat(lives)}${"🖤".repeat(opt.lives-lives)}</span>`:`<span>🔥 ${streak}</span>`}</div>`;
+    if(s.custom){s.custom(card,res);return;}
+    card.insertAdjacentHTML("beforeend",`<div class="prompt">${s.q}</div>`);if(S.es)addEs(card,s);
+    const box=el("div","opts");card.appendChild(box);
+    (s.keep?s.o:shuffle(s.o)).forEach(o=>{const b=el("button","opt",o);b.type="button";b.dataset.v=o;b.onclick=()=>{if(card.dataset.done)return;card.dataset.done=1;const ok=s.any||o===s.a;b.classList.add(ok?"right":"wrong");if(!ok){const r=[...box.children].find(x=>x.dataset.v===s.a);if(r)r.classList.add("right");}fillGaps(card,s.a);res(ok,b);};box.appendChild(b);});
+    function res(ok,anchor){if(ok){good++;streak++;addXP(10+(streak>=3?5:0),anchor);beep(true);}else{streak=0;beep(false);card.classList.remove("pop");void card.offsetWidth;card.classList.add("shake");if(opt.lives)lives--;}hud();
+      const meta=card.querySelector(".hearts");if(meta)meta.textContent="❤️".repeat(lives)+"🖤".repeat(opt.lives-lives);
+      card.appendChild(el("div","fb "+(ok?"good":"bad"),(ok?PRAISE[Math.floor(Math.random()*PRAISE.length)]+(streak>=3?" 🔥 Streak x"+streak+"!":""):"Not quite. "+(s.a&&!s.custom?"Answer: <b>"+s.a+"</b>":""))+(s.why?"<span>"+s.why+"</span>":"")+(S.es&&s.say&&ESW[s.say]?"<span class='esl'>🇲🇽 "+s.say+" = "+ESW[s.say]+"</span>":"")+(S.es&&!ok?"<span class='esl'>🇲🇽 Casi. Revisa la respuesta correcta en verde.</span>":"")));
+      if(opt.log){const p=card.querySelector(".prompt").cloneNode(true);log.appendChild(el("div","bubble "+(s.side||""),p.innerHTML));}
+      if(s.say)speak(s.say);
+      if(opt.lives&&lives<=0){const go=el("button","btn pink","💀 Game over · Try again");go.type="button";go.onclick=()=>runSteps(M,opt.rebuild?opt.rebuild():steps,opt);card.appendChild(go);go.focus({preventScroll:true});return;}
+      const nb=el("button","btn go",i+1<steps.length?"Next →":"Finish 🏁");nb.type="button";nb.onclick=()=>{i++;next();};card.appendChild(nb);nb.focus({preventScroll:true});}}
+  next();}
+function endMission(M,ratio,extra){keyHandler=null;const st=ratio>=.9?3:ratio>=.6?2:1;S.stars[M.id]=Math.max(S.stars[M.id]||0,st);save();if(st>=2)confetti();
+  const p=$("mprog");if(p)p.style.width="100%";const stage=$("stage");const idx=MISSIONS.indexOf(M),nx=MISSIONS[idx+1];
+  stage.innerHTML="";const r=el("div","result pop",`<div class="kick">Mission complete</div><div class="stars">${starHtml(st)}</div><h2>${st===3?"Perfect!":st===2?"Great work!":"Good try!"}</h2>${extra||""}<p style="margin:0;color:var(--muted);font-weight:700">${Math.round(ratio*100)}% · Total: ${S.xp} XP</p>`);
+  const row=el("div","row");row.style.justifyContent="center";const a=el("button","btn","↻ Play again");a.type="button";a.onclick=()=>play(M);const b=el("button","btn ghost","🗺️ Map");b.type="button";b.onclick=showMap;row.append(a,b);
+  if(nx){const c=el("button","btn go","Next: "+nx.title+" →");c.type="button";c.onclick=()=>play(nx);row.append(c);}r.appendChild(row);stage.appendChild(r);}
+const starHtml=n=>[0,1,2].map(k=>k<n?"⭐":"<span class='off'>⭐</span>").join("");
+document.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(b){e.stopPropagation();speak(b.dataset.say);}},true);
+const pick3=(a,pool)=>shuffle([a,...shuffle(pool.filter(x=>x!==a)).slice(0,2)]);
+
+
+
+/* ---------- helpers ---------- */
+const learn=(title,body,es,c)=>`<div class="learn" style="--c:${c||"var(--cyan)"};grid-column:1/-1"><b class="lt">${title}</b>${body}<p class="es">💡 ${es}</p></div>`;
+const SENSE={hear:["👂","hear","oír"],see:["👀","see","ver"],touch:["✋","touch / feel","tocar / sentir"],smell:["👃","smell","oler"],taste:["👅","taste","saborear"]};
+const SW=[["💥","bang","hear","estallido / golpe fuerte","a very loud, short noise"],["🤫","whisper","hear","susurro","to speak very, very quietly"],["✂️","sharp","touch","afilado","it can cut you"],["🧱","rough","touch","áspero","not smooth, like a brick wall"],["🔥","burning","smell","quemándose","on fire, with smoke"],["🍎","rotten","smell","podrido","very old food, it smells bad"],["🧊","smooth","touch","liso / suave","flat and soft, like ice or glass"],["🤢","pale","see","pálido","with very little color"],["🍗","savory","taste","salado / sabroso","salty food, not sweet"],["🎨","bright","see","brillante / vivo","strong and full of light or color"],["🏆","shiny","see","reluciente","it reflects light, like a trophy"],["📣","whistle","hear","silbato / silbido","a high sound, like a referee"]];
+const SV_RULES=`<div class="sense5">${Object.values(SENSE).map(s=>`<div><span>${s[0]}</span><b>${s[1]}</b><span class="esl">${s[2]}</span></div>`).join("")}</div><div class="agrid" style="grid-column:1/-1">${SW.map(w=>`<button class="acard" type="button" data-say="${w[1]}"><span class="ae">${w[0]}</span><b>${w[1]}</b><span class="sn">${SENSE[w[2]][0]} ${w[2]}</span><span class="esl">${w[3]}</span></button>`).join("")}</div>`;
+function svSteps(){return shuffle(SW).slice(0,10).map(w=>({q:`<span class="emo">${w[0]}</span><small style="text-align:center">“${w[4]}” — Which word is it?</small>`,o:pick3(w[1],SW.map(x=>x[1])),a:w[1],say:w[1]}));}
+function wsSteps(){return shuffle(SW).slice(0,10).map(w=>({q:`<span class="emo">${w[0]}</span><b style="display:block;text-align:center">${w[1]}</b><small style="text-align:center">Which sense do you use?</small>`,o:Object.values(SENSE).map(s=>s[0]+" "+s[1]),keep:true,a:SENSE[w[2]][0]+" "+SENSE[w[2]][1],say:w[1],why:w[1]==="savory"?"You taste it (and smell it too!)":""}));}
+
+/* ---------- 3 · OBJECT CHART (Act 2) ---------- */
+const OBJ=[["🍍","a pineapple",["rough"],"rough",["whisper","pale"]],["🔪","a knife",["sharp","shiny"],"sharp",["rough","whisper"]],["🍖","a barbecue",["burning","savory"],"burning",["smooth","whistle"]],["🎆","fireworks",["bang","bright"],"bang",["smooth","rotten"]],["🧊","ice",["smooth","shiny"],"smooth",["burning","savory"]]];
+const OB_RULES=`<div class="rule" style="grid-column:1/-1"><b>🗂️ Activity 2</b> Match words from Activity 1 to the objects. More than one word can be correct! Think and talk with your partner.</div>`;
+function obSteps(){return shuffle(OBJ).map(o=>({q:`<span class="emo">${o[0]}</span>Which word goes with <b>${o[1]}</b>?`,o:shuffle([o[3],...o[4]]),a:o[3],why:o[2].length>1?"Also: "+o[2].join(", "):"",say:o[1]}));}
+
+/* ---------- 4 · BRUNO DOWNTOWN ---------- */
+const BR_RULES=`<div class="rule" style="grid-column:1/-1"><b>🎧 Activity 1 · Audio 3.03</b> Bruno is downtown. He tells Ling what he can hear, smell and see. Read the dialogue in your book and listen.</div>`;
+function brSteps(){return [
+  {q:"Which senses does Bruno use?",o:["hear, smell and see","taste and touch only","only see"],keep:true,a:"hear, smell and see"},
+  {q:"What can Bruno hear?",o:["people chatting and laughing","a whistle","fireworks"],keep:true,a:"people chatting and laughing"},
+  {q:"What can he smell first?",o:["something burning","rotten apples","flowers"],keep:true,a:"something burning"},
+  {q:"Why can't it be a fire?",o:["Because he can smell food, too.","Because it's raining."],keep:true,a:"Because he can smell food, too."},
+  {q:"What does Bruno see in the park?",o:["balloons","a fire truck","fireworks"],keep:true,a:"balloons"},
+  {q:"What is it, in the end?",o:["a birthday party","a parade","a fire"],keep:true,a:"a birthday party",why:"He can see the cake! 🎂"}];}
+
+/* ---------- 5 · SURE OR GUESSING ---------- */
+const MD_RULES=learn("Sure or guessing? 🕵️",`<div class="meter">
+<div style="--c:#7ef2c4"><b>must be</b><span>100% sure it's TRUE ✅</span><i>It <u>must be</u> a party. I can see the cake!</i></div>
+<div style="--c:#ffd166"><b>might / may / could be</b><span>50% guessing 🤔</span><i>It <u>might be</u> a barbecue. · It <u>could be</u> a parade.</i></div>
+<div style="--c:#ffb4a2"><b>might not / may not be</b><span>guessing it's not 🤷</span><i>The store <u>might not be</u> open.</i></div>
+<div style="--c:#ff4f6d"><b>can't be</b><span>100% sure it's NOT true ❌</span><i>It <u>can't be</u> a fire. I can smell food.</i></div></div>
+<p>🔧 <b>must / might / may / could / can't</b> + <b>be</b> (base form). Never <s>must to be</s> or <s>might is</s>.<br>⚠️ The opposite of <b>must be</b> is <b>can't be</b> (not <s>mustn't be</s>).</p>`,"Must be = estoy seguro de que sí (debe ser). Might / may / could be = adivino, puede ser. Might not / may not be = puede que no sea. Can't be = estoy seguro de que no (no puede ser). Después siempre va be.","var(--sun)");
+function mdSteps(){return [
+  {q:"Which one means <b>I'm sure it's true</b>?",o:["must be","might be","can't be"],keep:true,a:"must be"},
+  {q:"Which one means <b>I'm sure it's NOT true</b>?",o:["can't be","may not be","must be"],keep:true,a:"can't be"},
+  {q:"Which one is a <b>guess</b>?",o:["could be","must be","can't be"],keep:true,a:"could be"},
+  {q:"What verb comes after <b>could, may, might</b> and <b>must</b>?",o:["be","to be","is"],keep:true,a:"be"},
+  {q:"Which sentence is correct?",o:["It might be a cat.","It might to be a cat.","It might is a cat."],a:"It might be a cat."},
+  {q:"The opposite of <b>It must be Ana</b> is…",o:["It can't be Ana.","It mustn't be Ana."],keep:true,a:"It can't be Ana."}];}
+
+/* ---------- 6 · DETECTIVE CLUES ---------- */
+const DC=[["🎂🎈","I can see a cake and balloons.","It must be a party.",["It must be a party.","It can't be a party.","It might not be a party."]],["🌙","It's dark outside and the stars are out.","It can't be noon.",["It can't be noon.","It must be noon.","It could be noon."]],["🚪🔔","Someone is knocking at the door. I don't know who.","It might be the mail carrier.",["It might be the mail carrier.","It must be the mail carrier.","It can't be anyone."]],["🍎🤢","This banana is brown and smells bad.","It must be rotten.",["It must be rotten.","It can't be rotten.","It must be fresh."]],["📣⚽","I can hear a whistle at the park.","It could be a soccer game.",["It could be a soccer game.","It can't be a game.","It must be a concert."]],["💥🌃","I can hear bangs and see bright lights in the sky.","It must be fireworks.",["It must be fireworks.","It can't be fireworks.","It might not be fireworks."]],["🧥🥶","Tom is wearing a big coat and a hat.","It must be cold.",["It must be cold.","It can't be cold.","It must be hot."]],["🏪🔒","The lights are off in the store. Maybe it's closed.","It may be closed.",["It may be closed.","It must open.","It can't be closed."]],["👻🌳","I can hear something in the tree. A bird? A cat?","It might be a bird.",["It might be a bird.","It must be a dog.","It can't be an animal."]],["☀️🏖️","It's 35 °C and sunny.","It can't be winter here.",["It can't be winter here.","It must be snowing.","It might be snowing."]]];
+function dcSteps(){return shuffle(DC).map(d=>({q:`<span class="emo">${d[0]}</span>🕵️ “${d[1]}”<small>What's the best deduction?</small>`,o:shuffle(d[3]),a:d[2],say:d[2]}));}
+
+/* ---------- 7 · READ AND CHOOSE (Act 3 style, new sentences) ---------- */
+function rcSteps(){return [
+  {q:"This milk smells terrible. Don't drink it — it"+G+"old.",o:["could be","can't be"],keep:true,a:"could be"},
+  {q:"Look! Her face is very pale. She"+G+"sick.",o:["might be","can't be"],keep:true,a:"might be"},
+  {q:"It's 2 a.m.! It"+G+"time for school.",o:["can't be","must be"],keep:true,a:"can't be"},
+  {q:"The sky is very dark. It"+G+"going to rain.",o:["may be","can't be"],keep:true,a:"may be"},
+  {q:"Everyone is singing “Happy Birthday”. It"+G+"Leo's birthday.",o:["must be","can't be"],keep:true,a:"must be"},
+  {q:"I'm not sure where Sam is. He"+G+"at home.",o:["might be","must be"],keep:true,a:"might be"},
+  {q:"That knife is new and very shiny. It"+G+"sharp — be careful!",o:["must be","can't be"],keep:true,a:"must be"},
+  {q:"The door is locked and the lights are off. The library"+G+"open.",o:["can't be","must be"],keep:true,a:"can't be"}];}
+
+/* ---------- 8 · TEAM TIME: MYSTERY SENSES ---------- */
+const MS=[["👃","I can smell something burning.",["It might be a candle.","It could be toast.","It may be a barbecue.","It might be a fire!"]],["👂","I can hear a whistle.",["It might be a referee.","It could be a train.","It may be a bird.","It could be a kettle."]],["👀","I can see bright lights in the sky.",["They might be fireworks.","It could be a plane.","It may be a shooting star.","It might be lightning."]],["✋","I can feel something rough in my bag.",["It might be a rock.","It could be a brush.","It may be a pineapple!","It could be sandpaper."]],["👂","I can hear a whisper behind me.",["It might be my friend.","It could be a secret.","It may be the wind.","It might be a ghost! 👻"]],["👅","I can taste something savory.",["It might be chips.","It could be cheese.","It may be soup.","It could be a taco."]]];
+function mystery(M){const st=openMission(M);let n=0,tot=0;const list=shuffle(MS);
+  const show=()=>{const m=list[n];let shown=0,mine=0;
+   st.innerHTML=`<div class="card"><div class="prompt">🕵️ Team Time · Mystery ${n+1} / ${list.length}<small>Read the clue aloud. Your team says as many explanations as possible with might / could / may / must / can't!</small>${S.es?`<span class="esl">🇲🇽 Lean la pista en voz alta. En equipo digan todas las explicaciones posibles con might / could / may / must / can't.</span>`:""}</div>
+   <div class="bigq"><span class="ae">${m[0]}</span><b>“${m[1]}”</b><button class="btn" type="button" id="say">🔊</button></div>
+   <div class="row"><input id="myi" type="text" placeholder="Write your team's idea: It might be…" autocomplete="off" style="flex:1 1 220px;font:700 1rem var(--body);padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg2);color:var(--ink)"><button class="btn" id="add" type="button">➕ Add</button></div>
+   <ul class="ideas" id="ids"></ul><p id="cnt" style="font-weight:900">💡 Ideas: 0</p>
+   <div class="row"><button class="btn" id="hint" type="button">🤔 Show an idea</button><button class="btn go" id="nx" type="button">${n<list.length-1?"Next mystery →":"Finish ✔"}</button></div></div>`;
+   $("say").onclick=()=>speak(m[1]);speak(m[1]);
+   const upd=()=>{$("cnt").textContent="💡 Ideas: "+$("ids").children.length;};
+   const add=()=>{const v=$("myi").value.trim();if(!v)return;$("ids").insertAdjacentHTML("beforeend",`<li class="pop">✍️ ${v.replace(/[<>&]/g,"")}</li>`);$("myi").value="";mine++;beep(true);upd();$("myi").focus();};
+   $("add").onclick=add;$("myi").onkeydown=e=>{if(e.key==="Enter")add();};
+   $("hint").onclick=()=>{if(shown<m[2].length){const s=m[2][shown++];$("ids").insertAdjacentHTML("beforeend",`<li class="pop">💡 ${s}</li>`);speak(s);upd();}if(shown>=m[2].length)$("hint").disabled=true;};
+   $("nx").onclick=()=>{tot+=$("ids").children.length;n++;if(n<list.length)show();else endMission(M,1,`<p style="font-weight:800">🕵️ Your team found <b>${tot}</b> explanations. Great detectives!</p>`);};};
+  show();}
+
+/* ---------- BOSS ---------- */
+function bossSteps(){return shuffle([...svSteps().slice(0,3),...wsSteps().slice(0,3),...brSteps().slice(0,3),...mdSteps(),...dcSteps().slice(0,5),...rcSteps().slice(0,5)]).slice(0,15);}
+
+/* ---------- MISSIONS ---------- */
+const MISSIONS=[
+ {id:"sv",n:1,icon:"👂",title:"Sense Words",ref:"Lesson 1 · Activity 1",sub:"bang, whisper, sharp, rough…",c:"var(--lime)",rules:SV_RULES,run:M=>runSteps(M,svSteps())},
+ {id:"ws",n:2,icon:"🖐️",title:"Which Sense?",ref:"Lesson 1",sub:"hear, see, touch, smell, taste",c:"var(--cyan)",run:M=>runSteps(M,wsSteps())},
+ {id:"ob",n:3,icon:"🍍",title:"Object Chart",ref:"Lesson 1 · Activity 2",sub:"pineapple, knife, fireworks…",c:"var(--sun)",rules:OB_RULES,run:M=>runSteps(M,obSteps())},
+ {id:"br",n:4,icon:"🎈",title:"Bruno Downtown",ref:"Lesson 2 · Activity 1",sub:"Listen and read",c:"var(--pink)",rules:BR_RULES,run:M=>runSteps(M,brSteps())},
+ {id:"md",n:5,icon:"🕵️",title:"Sure or Guessing?",ref:"Lesson 2 · Activity 2",sub:"must, might, may, could, can't + be",c:"var(--sun)",rules:MD_RULES,run:M=>runSteps(M,mdSteps())},
+ {id:"dc",n:6,icon:"🔍",title:"Detective Clues",ref:"Practice",sub:"Read the clue, make a deduction",c:"var(--violet)",run:M=>runSteps(M,dcSteps())},
+ {id:"rc",n:7,icon:"✍️",title:"Read and Choose",ref:"Lesson 2 · Activity 3 style",sub:"New sentences to practise",c:"var(--cyan)",run:M=>runSteps(M,rcSteps())},
+ {id:"ms",n:8,icon:"🧩",title:"Mystery Senses",ref:"Lesson 2 · Activity 4 · Team Time",sub:"How many explanations?",c:"var(--lime)",run:mystery},
+ {id:"boss",n:9,icon:"👾",title:"Boss Battle",ref:"Everything",sub:"15 questions · only 3 lives!",boss:true,intro:"Mixed questions. You have <b>3 lives</b> ❤️❤️❤️. Good luck, detective!",run:M=>runSteps(M,bossSteps(),{lives:3,rebuild:bossSteps})}];
+function play(M){M.run(M);}
+function showMap(){CUR=null;keyHandler=null;$("view").hidden=true;$("view").innerHTML="";const m=$("map");m.hidden=false;m.innerHTML="";
+  MISSIONS.forEach(M=>{const st=S.stars[M.id]||0;const E=S.es&&MES[M.id];const b=el("button","mcard"+(st?" done":"")+(M.boss?" boss":""));b.type="button";if(M.c)b.style.setProperty("--c",M.c);
+    b.innerHTML=`<span class="n">${M.n}</span><span class="ic">${M.icon}</span><span class="ref">${M.ref}</span><b>${M.title}</b><span class="sub">${M.sub}</span>${E?`<span class="esl">🇲🇽 ${E.t} · ${E.s}</span>`:""}<span class="stars" aria-label="${st} of 3 stars">${starHtml(st)}</span>`;b.onclick=()=>play(M);m.appendChild(b);});
+  hud();}
+
+/* ---------- SPANISH MODE ---------- */
+let CUR=null;
+const MES={
+ sv:{t:"Palabras de los sentidos",s:"estallido, susurro, afilado, áspero…"},
+ ws:{t:"¿Qué sentido?",s:"oír, ver, tocar, oler, saborear"},
+ ob:{t:"Tabla de objetos",s:"piña, cuchillo, fuegos artificiales…"},
+ br:{t:"Bruno en el centro",s:"Escucha y lee"},
+ md:{t:"¿Seguro o adivinando?",s:"must, might, may, could, can't + be",r:`<p>🕵️ Usamos estos verbos para <b>adivinar</b> o <b>deducir</b> algo con pistas.</p><p>✅ <b>must be</b> = debe ser (estoy seguro de que SÍ) · <i>It must be a party.</i> = Debe ser una fiesta.<br>🤔 <b>might / may / could be</b> = puede ser (no estoy seguro) · <i>It might be a barbecue.</i> = Puede ser una carne asada.<br>🤷 <b>might not / may not be</b> = puede que no sea · <i>It might not be open.</i> = Puede que no esté abierto.<br>❌ <b>can't be</b> = no puede ser (estoy seguro de que NO) · <i>It can't be a fire.</i> = No puede ser un incendio.</p><p>🔧 Después siempre va <b>be</b>, sin <s>to</s>.</p>`},
+ dc:{t:"Pistas de detective",s:"Lee la pista y deduce"},
+ rc:{t:"Lee y elige",s:"Oraciones nuevas para practicar"},
+ ms:{t:"Sentidos misteriosos",s:"¿Cuántas explicaciones encuentran?"},
+ boss:{t:"Batalla final",s:"15 preguntas · ¡solo 3 vidas!",i:"Preguntas mezcladas. Tienes 3 vidas. ¡Suerte, detective!"}};
+const ESW=Object.fromEntries(SW.map(w=>[w[1],w[3]]));
+const ESQ=[[/Which word is it\?$/,"¿Qué palabra es?"],[/^Which sense do you use\?$/,"¿Qué sentido usas?"],[/^What's the best deduction\?$/,"¿Cuál es la mejor deducción?"]];
+const ESP=[[/^Which word goes with/,"¿Qué palabra va con este objeto?"],[/^Which senses does Bruno/,"¿Qué sentidos usa Bruno?"],[/^What can Bruno hear/,"¿Qué puede oír Bruno?"],[/^What can he smell/,"¿Qué huele primero?"],[/^Why can't it be a fire/,"¿Por qué no puede ser un incendio?"],[/^What does Bruno see/,"¿Qué ve Bruno en el parque?"],[/^What is it, in the end/,"Al final, ¿qué es?"],[/I'm sure it's true/,"¿Cuál significa “estoy seguro de que sí”?"],[/I'm sure it's NOT true/,"¿Cuál significa “estoy seguro de que no”?"],[/is a <b>guess/,"¿Cuál es una suposición?"],[/^What verb comes after/,"¿Qué verbo va después de could, may, might y must?"],[/^Which sentence is correct/,"¿Qué oración es correcta?"],[/^The opposite of/,"Lo contrario de “Debe ser Ana” es…"],[/./,"¿Estás seguro (must / can't) o estás adivinando (might / may / could)?"]];
+function addEs(card,s){const p=card.querySelector(".prompt");p.querySelectorAll("small").forEach(sm=>{const t=sm.textContent.trim();for(const [re,es] of ESQ){if(re.test(t)){sm.insertAdjacentHTML("beforeend",`<span class="esl">🇲🇽 ${t.replace(re,es)}</span>`);break;}}});
+  for(const [re,es] of ESP){if(re.test(s.q)){p.insertAdjacentHTML("beforeend",`<span class="esl">🇲🇽 ${es}</span>`);break;}}
+  if(/<span class='h'>\(/.test(s.q)&&!p.querySelector(".esl"))p.insertAdjacentHTML("beforeend",`<span class="esl">🇲🇽 Completa con la forma correcta del verbo entre paréntesis.</span>`);
+  if(/class='gap'/.test(s.q)&&!p.querySelector(".esl"))p.insertAdjacentHTML("beforeend",`<span class="esl">🇲🇽 Elige la opción correcta para completar la oración.</span>`);}
+function applyLang(){document.body.classList.toggle("es-on",!!S.es);$("lang").setAttribute("aria-pressed",String(!!S.es));$("lang").textContent=S.es?"🇲🇽 ES ✓":"🇲🇽 ES";}
+$("lang").onclick=()=>{S.es=!S.es;save();applyLang();if(CUR)play(CUR);else showMap();};
+applyLang();
+showMap();
+</script>
+</body>
+</html>
